@@ -252,7 +252,7 @@ def packed_key(path):
 
 def uses_three(source):
     """Whether a scene uses three.js (the same test the browser half makes)."""
-    return re.search(r"\bTHREE\b|\baddons\b", source) is not None
+    return re.search(r"\bTHREE\b|\baddons\b|\bload_model\b|\bloadModel\b", source) is not None
 
 
 def scene_list_page(title, scenes):

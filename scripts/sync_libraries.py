@@ -47,6 +47,14 @@ COPIES = {
     ("pictures.js", "kinetic/kinetic.js"): WEB / "kinetic" / "kinetic.js",
     # The code-along: pictures.js's codealong/codealong.js (the page's half of pycodealong.py, which is Pyctures' own in web/codealong).
     ("pictures.js", "codealong/codealong.js"): WEB / "codealong" / "codealong.js",
+    # Model loading: pictures.js's three/models.js and the three.js loaders it imports (load_model, handle 19).
+    ("pictures.js", "three/models.js"): WEB / "three" / "models.js",
+    ("pictures.js", "three/GLTFLoader.js"): WEB / "three" / "GLTFLoader.js",
+    ("pictures.js", "three/OBJLoader.js"): WEB / "three" / "OBJLoader.js",
+    ("pictures.js", "three/STLLoader.js"): WEB / "three" / "STLLoader.js",
+    ("pictures.js", "three/BufferGeometryUtils.js"): WEB / "three" / "BufferGeometryUtils.js",
+    ("pictures.js", "three/meshopt_decoder.module.js"): WEB / "three" / "meshopt_decoder.module.js",
+    ("pictures.js", "three/RoomEnvironment.js"): WEB / "three" / "RoomEnvironment.js",
 }
 
 

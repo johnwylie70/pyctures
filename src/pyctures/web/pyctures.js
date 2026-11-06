@@ -36,6 +36,10 @@
  * commands that names one is pointed at the packed copy when the page carries
  * it (a single-file build), or at the file beside the scene otherwise.
  *
+ * MODELS (load_model("phone.glb", fit=2): a .glb / .gltf / .obj / .stl) are opened by three/models.js, which is loaded only
+ * by a scene that names load_model or a loader. The Python half reaches it at fixed handle 19 (10 to 18 belong to the sound, dials, scenes, effects, manners, notation, voice, kinetic text and code-along libraries); a relative path is
+ * resolved against the scene's file (fileResolver), or the packed copy of a single-file build.
+ *
  * Author: John Wylie. MIT licence.
  */
 
@@ -295,6 +299,17 @@ export function imageResolver(src, packed) {
   }
 }
 
+/** MODEL LOADING: where a relative path to any file beside the scene points (the packed copy first, else the file beside the scene). */
+const FILE_TYPES = { glb: 'model/gltf-binary', gltf: 'model/gltf+json', obj: 'text/plain', stl: 'model/stl', bin: 'application/octet-stream' }
+export function fileResolver(src, packed) {
+  const scene = new URL(src || '', location.href)
+  return (s) => {
+    const key = packedKey(String(s))
+    if (packed && packed[key] != null) return 'data:' + (FILE_TYPES[key.split('.').pop().toLowerCase()] || 'application/octet-stream') + ';base64,' + packed[key]
+    return new URL(s, scene).href
+  }
+}
+
 /** Swap every string in a frame's commands that `resolve` maps (in place). */
 function swapStrings(v, resolve) {
   for (let i = 0; i < v.length; i++) {
@@ -341,7 +356,7 @@ export function inputOf(source) {
  * onApplied({reads, errors, ms, n, timing}), onReads(reads) (a promise has
  * settled), isActive() (has the keyboard).
  */
-export function createRenderer(canvas, { three = null, addons = null, images = null, input = null, saved = null, files = null, sound = null, dials = null, scenes = null, notation = null, effects = null, kinetic = null, codealong = null, mouth = null, hooks }) {
+export function createRenderer(canvas, { three = null, addons = null, models = null, images = null, input = null, saved = null, files = null, sound = null, dials = null, scenes = null, notation = null, effects = null, kinetic = null, codealong = null, mouth = null, hooks }) {
   const H = new Map()
   let ctx2d = null
   let dpr = 1, cssW = 0, cssH = 0
@@ -468,6 +483,7 @@ export function createRenderer(canvas, { three = null, addons = null, images = n
     if (h === 3) return 'THREE'
     if (h === 1) return 'js'
     if (h === 7) return 'the plain drawing functions'
+    if (h === 19) return 'the model loader'
     const n = obj && obj.constructor && obj.constructor.name
     return n || 'this object'
   }
@@ -614,6 +630,7 @@ export function createRenderer(canvas, { three = null, addons = null, images = n
 
   H.set(1, window); H.set(2, canvas)
   if (three) { H.set(3, three); H.set(5, addons) }
+  if (models) H.set(19, models)   // MODEL LOADING: { load(path, options) } (three/models.js)
   // PLAIN DRAWING: Python's circle, rect, line, text, background and the rest. Each is ONE
   // command, done here in one go, so 2,000 circles are 2,000 commands and not 6,000. The rules
   // are those of pictures.js: what is given (a colour, a thickness, a size) is set on ctx and
@@ -1617,6 +1634,15 @@ function loadThree() {
   return threePromise
 }
 
+/** MODEL LOADING: three/models.js (the loaders and load_model), only for a scene that names them. Not in a single-file page yet. */
+const MODEL_NAMES = /\b(?:load_model|loadModel|GLTFLoader|OBJLoader|STLLoader|MeshoptDecoder|RoomEnvironment)\b/
+let modelsPromise = null
+function loadModels() {
+  if (inline() && inline().three) return Promise.reject(new Error('models are not packed into a single-file page yet: use the folder build'))
+  modelsPromise ??= import(new URL('three/models.js', BASE).href)
+  return modelsPromise
+}
+
 // ---------------------------------------------------------------- transports
 //
 // A transport runs the Python half somewhere: start(source, info) and
@@ -2139,8 +2165,17 @@ export class Scene {
       }
       const source = this.source
       let three = null
-      if (/\bTHREE\b|\baddons\b/.test(source)) {
+      let modelApi = null
+      if (/\bTHREE\b|\baddons\b|\bload_model\b|\bloadModel\b/.test(source)) {
         try { three = await loadThree() } catch (e) { this.log('err', `3D could not load: ${(e && e.message) || e}`) }
+      }
+      // MODEL LOADING: this scene's own addons (the shared table is left alone) and the loader at handle 19.
+      if (three && MODEL_NAMES.test(source)) {
+        try {
+          const m = await loadModels()
+          three = { three: three.three, addons: { ...three.addons, GLTFLoader: m.GLTFLoader, OBJLoader: m.OBJLoader, STLLoader: m.STLLoader, MeshoptDecoder: m.MeshoptDecoder, RoomEnvironment: m.RoomEnvironment } }
+          modelApi = { load: m.makeLoadModel(fileResolver(this.opt.src, inl && inl.files)) }
+        } catch (e) { this.log('err', `Models could not load: ${(e && e.message) || e}`) }
       }
       // Sound and dials, for a scene that imports them: there before it starts, so a dial knows its range at once.
       const libs = {}
@@ -2194,6 +2229,7 @@ export class Scene {
         effects: libs.pyvisualfx && ((canvas) => libs.pyvisualfx.effects(canvas, { fresh: true, manual: true, sound: () => this.sound && this.sound.output && this.sound.output(), under: () => this.stage && this.stage.running && this.stage.running.layer })),
         three: three && three.three,
         addons: three && three.addons,
+        models: modelApi,
         images: imageResolver(this.opt.src, inl && inl.files),
         saved: this.saved,
         files: this.files,

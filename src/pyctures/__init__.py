@@ -66,6 +66,7 @@ H_SOUND = 10     # the page's sound: `from synths import *` sends it a frame's s
 H_DIALS = 11     # the page's dials, sliders and piano keys: `from pydials import *` makes each with one command
 H_EFFECTS = 13   # pyvisualfx
 H_NOTATION = 15  # the page's sheet music: `from pynotation import *`
+H_MODELS = 19    # the page's model loader: load_model (three/models.js)
 
 
 
@@ -1495,6 +1496,20 @@ def load_image(src):
     return img
 
 
+def load_model(path, **options):
+    """A 3D model from a file beside the scene (.glb .gltf .obj .stl), as one three.js Group. Use it with await:
+
+        phone = await load_model("phone.glb", fit=2, shadows=True)
+        scene.add(phone)
+
+    Options: fit (scale so its longest side is this long, and centre it), center (True/False), double_sided,
+    shadows, color (an .stl has none). The Group has find(name) and find_all(name) (a mesh by its name or its
+    material's name), hide(name) and animations. Read three/models.js for the rest."""
+    # The file type is sent on its own: in the app the path is swapped for an address that has no ending.
+    options.setdefault("type", str(path).rsplit(".", 1)[-1].lower())
+    return JsRef(H_MODELS).load(path, **options)
+
+
 # ---------------------------------------------------------------- the namespace
 
 js = JsRef(H_WINDOW)
@@ -1526,7 +1541,7 @@ EXPORTS = ("js", "canvas", "ctx", "THREE", "addons", "frame", "vsync", "flush", 
            "circle", "rect", "line", "text", "background", "triangle", "ellipse", "polygon", "star",
            "picture", "random", "pick", "degrees", "save", "load",
            "save_text", "load_text", "save_json", "load_json", "open_database",
-           "Sprite", "remove", "load_image", "Event", "measure")
+           "Sprite", "remove", "load_image", "load_model", "Event", "measure")
 
 
 # ---------------------------------------------------------------- breakpoints

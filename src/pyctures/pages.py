@@ -17,6 +17,15 @@ ASSETS = {
     "three/three.core.min.js": WEB / "three" / "three.core.min.js",
     "three/OrbitControls.js": WEB / "three" / "OrbitControls.js",
     "three/LICENSE": WEB / "three" / "LICENSE",
+    # Model loading (load_model): pictures.js's three/models.js and the three.js loaders it imports, brought here by
+    # scripts/sync_libraries.py. A page loads them only for a scene that names one.
+    "three/models.js": WEB / "three" / "models.js",
+    "three/GLTFLoader.js": WEB / "three" / "GLTFLoader.js",
+    "three/OBJLoader.js": WEB / "three" / "OBJLoader.js",
+    "three/STLLoader.js": WEB / "three" / "STLLoader.js",
+    "three/BufferGeometryUtils.js": WEB / "three" / "BufferGeometryUtils.js",
+    "three/meshopt_decoder.module.js": WEB / "three" / "meshopt_decoder.module.js",
+    "three/RoomEnvironment.js": WEB / "three" / "RoomEnvironment.js",
     # Sound (`from synths import *`) and on-screen controls (`from pydials import *`): copies, written
     # elsewhere and brought here by scripts/sync_libraries.py. A page loads them only for a scene that uses them.
     "synths/synths.js": WEB / "synths" / "synths.js",

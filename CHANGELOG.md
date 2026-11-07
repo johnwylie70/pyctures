@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.4.0 (2026-11-07)
 
 - **3D models**: `model = await load_model("phone.glb", fit=2)` opens a `.glb`, `.gltf`, `.obj` or `.stl` file beside the scene as one three.js group: `fit` scales and centres it, and `center`, `double_sided`, `shadows` and `color` (for an `.stl`) are options. The group has `find(name)`, `find_all(name)` and `hide(name)` for the part with that name or material name (to put a picture on a screen), and `animations`. A `.glb` compressed with meshopt opens without setup. A scene that names `load_model` or a loader also gets `GLTFLoader`, `OBJLoader`, `STLLoader`, `MeshoptDecoder` and `RoomEnvironment` in `addons`. The page's half is `three/models.js` (pictures.js's, with the three.js loaders it imports), handle 19, loaded only for a scene that names one; `fileResolver` points a path at the file beside the scene. Not in a single-file page yet: use the folder build. New docs section, Models from a file, in 3D.
 
